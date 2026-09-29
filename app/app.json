@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "Make Room for One",
+    "slug": "make-room-for-one",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.yourname.liveapp",
+      "permissions": ["CAMERA", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"]
+    },
+    "plugins": [
+      "@livekit/react-native-expo-plugin",
+      "@config-plugins/react-native-webrtc",
+      "expo-secure-store",
+      ["@iaptic/react-native-iap", { "paymentProvider": "Play Store" }]
+    ]
+  }
+}

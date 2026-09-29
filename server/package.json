@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "googleapis": "^182.0.0",
+    "livekit-server-sdk": "^2.19.1"
+  }
+}
