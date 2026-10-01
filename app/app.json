@@ -1,19 +1,35 @@
 {
   "expo": {
     "name": "Make Room for One",
-    "slug": "make-room-for-one",
+    "slug": "makeroomforone-",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
-      "package": "com.yourname.liveapp",
-      "permissions": ["CAMERA", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS"]
+      "package": "com.yourbrand.makeroom",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS"
+      ],
+      "versionCode": 1
     },
     "plugins": [
       "@livekit/react-native-expo-plugin",
       "@config-plugins/react-native-webrtc",
       "expo-secure-store",
-      ["@iaptic/react-native-iap", { "paymentProvider": "Play Store" }]
-    ]
+      [
+        "@iaptic/react-native-iap",
+        {
+          "paymentProvider": "Play Store"
+        }
+      ]
+    ],
+    "owner": "makeroomforons-team",
+    "extra": {
+      "eas": {
+        "projectId": "1d106dde-2012-4642-a09a-1e91b183660b"
+      }
+    }
   }
 }

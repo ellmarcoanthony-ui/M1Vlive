@@ -19,7 +19,7 @@ registerGlobals();
 
 // ---- CONFIG ---------------------------------------------------------------
 const LIVEKIT_URL = 'wss://live-videos-pmy5lvba.livekit.cloud';
-const TOKEN_SERVER = 'http://YOUR-COMPUTER-IP:3000'; // see server.js
+const TOKEN_SERVER = 'https://makeroomfor1.onrender.com';
 const ROOM_NAME = 'make-room-for-one';
 const TITLE = 'Make Room for One';
 const MAX_GUESTS = 15;
@@ -60,8 +60,9 @@ export default function App() {
 
   const requestToken = (r: Role, purchase?: string) =>
     fetch(
-      `${TOKEN_SERVER}/token?room=${ROOM_NAME}&name=${encodeURIComponent(name.trim())}&role=${r}&code=${encodeURIComponent(code)}&device=${deviceId}` +
-        (purchase ? `&purchase=${encodeURIComponent(purchase)}` : '')
+      `${TOKEN_SERVER}/token?room=${ROOM_NAME}&name=${encodeURIComponent(name.trim())}&role=${r}&device=${deviceId}` +
+        (purchase ? `&purchase=${encodeURIComponent(purchase)}` : ''),
+      { headers: { 'x-host-code': code } }
     );
 
   // Opens the Google Play purchase sheet and resolves with the purchase token.
@@ -189,8 +190,8 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
   const moderate = async (identity: string, action: 'mute' | 'remove' | 'ban') => {
     try {
       await fetch(
-        `${TOKEN_SERVER}/moderate?room=${ROOM_NAME}&identity=${encodeURIComponent(identity)}&action=${action}&code=${encodeURIComponent(code)}`,
-        { method: 'POST' }
+        `${TOKEN_SERVER}/moderate?room=${ROOM_NAME}&identity=${encodeURIComponent(identity)}&action=${action}`,
+        { method: 'POST', headers: { 'x-host-code': code } }
       );
     } catch {
       Alert.alert('Could not reach the server');
