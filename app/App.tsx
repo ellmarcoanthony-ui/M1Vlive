@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import {
   registerGlobals, AudioSession, LiveKitRoom, useTracks, useIsSpeaking,
+  useRoomContext, useLocalParticipant,
   useChat, useDataChannel,
   VideoTrack, isTrackReference, TrackReferenceOrPlaceholder,
 } from '@livekit/react-native';
@@ -193,7 +194,19 @@ function Cover({ onStart }: { onStart: () => void }) {
 
 function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
   const { width } = useWindowDimensions();
-  const tracks = useTracks([{ source: Track.Source.Camera, withPlaceholder: true }]);
+  const tracks = useTracks([
+    { source: Track.Source.Camera, withPlaceholder: true },
+    { source: Track.Source.ScreenShare, withPlaceholder: false },
+  ]);
+  const room = useRoomContext();
+  const { isScreenShareEnabled } = useLocalParticipant();
+  const toggleShare = async () => {
+    try {
+      await room.localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
+    } catch {
+      Alert.alert('Could not share the screen');
+    }
+  };
 
   // Chat (LiveKit chat) and hearts (lightweight data messages)
   const { chatMessages, send: sendChat } = useChat();
@@ -267,9 +280,11 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
     ]);
   };
 
-  const hostTrack = tracks.find((t) => t.participant.identity.startsWith('host'));
+  const hostTrack = tracks.find((t) => t.source === Track.Source.Camera && t.participant.identity.startsWith('host'));
+  const screenTrack = tracks.find((t) => t.source === Track.Source.ScreenShare && t.participant.identity.startsWith('host'));
+  const topTrack = screenTrack && isTrackReference(screenTrack) ? screenTrack : hostTrack;
   const guests = tracks
-    .filter((t) => t.participant.identity.startsWith('guest'))
+    .filter((t) => t.source === Track.Source.Camera && t.participant.identity.startsWith('guest'))
     .slice(0, MAX_GUESTS);
 
   const gap = 6;
@@ -282,8 +297,8 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
 
       {/* Top half: host video */}
       <View style={s.top}>
-        {hostTrack && isTrackReference(hostTrack) ? (
-          <VideoTrack trackRef={hostTrack} style={StyleSheet.absoluteFill} objectFit="cover" />
+        {topTrack && isTrackReference(topTrack) ? (
+          <VideoTrack trackRef={topTrack} style={StyleSheet.absoluteFill} objectFit={topTrack === screenTrack ? 'contain' : 'cover'} />
         ) : (
           <View style={s.center}>
             <ActivityIndicator color="#888" />
@@ -291,6 +306,11 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
           </View>
         )}
         <View style={s.liveBadge}><Text style={s.liveText}>LIVE</Text></View>
+        {isHost && (
+          <TouchableOpacity style={[s.pill, s.shareBtn]} onPress={toggleShare}>
+            <Text style={s.pillText}>{isScreenShareEnabled ? 'Stop sharing' : 'Share screen'}</Text>
+          </TouchableOpacity>
+        )}
 
         <View style={s.chatOverlay} pointerEvents="none">
           {chatMessages.slice(-4).map((m, i) => (
@@ -430,6 +450,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row' },
   pill: { backgroundColor: 'rgba(30,30,32,0.9)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   pillText: { color: '#fff' },
+  shareBtn: { position: 'absolute', top: 12, right: 12 },
   roomHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   roomLabel: { color: '#aaa', fontSize: 15 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
