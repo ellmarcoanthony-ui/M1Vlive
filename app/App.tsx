@@ -35,6 +35,7 @@ export default function App() {
   const [role, setRole] = useState<Role | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     AudioSession.startAudioSession();
@@ -110,6 +111,8 @@ export default function App() {
     }
   };
 
+  if (!started && !token) return <Cover onStart={() => setStarted(true)} />;
+
   if (!token || !role) {
     return (
       <SafeAreaView style={s.join}>
@@ -157,6 +160,34 @@ export default function App() {
     >
       <RoomScreen isHost={role === 'host'} code={code} />
     </LiveKitRoom>
+  );
+}
+
+function Cover({ onStart }: { onStart: () => void }) {
+  const fade = useRef(new Animated.Value(0)).current;
+  const rise = useRef(new Animated.Value(24)).current;
+  useEffect(() => {
+    Animated.parallel([
+      Animated.timing(fade, { toValue: 1, duration: 900, useNativeDriver: true }),
+      Animated.timing(rise, { toValue: 0, duration: 900, useNativeDriver: true }),
+    ]).start();
+  }, []);
+  return (
+    <SafeAreaView style={s.cover}>
+      <StatusBar barStyle="light-content" />
+      <Animated.View style={[s.coverCenter, { opacity: fade, transform: [{ translateY: rise }] }]}>
+        <View style={s.logo}>
+          <Text style={s.logoText}>M1</Text>
+        </View>
+        <Text style={s.coverTitle}>{TITLE}</Text>
+        <Text style={s.coverTag}>Live feed cinema and video chat all in one.</Text>
+      </Animated.View>
+      <Animated.View style={{ opacity: fade }}>
+        <TouchableOpacity style={s.btn} onPress={onStart}>
+          <Text style={s.btnText}>Get started</Text>
+        </TouchableOpacity>
+      </Animated.View>
+    </SafeAreaView>
   );
 }
 
@@ -381,6 +412,12 @@ function Tile({ trackRef, width, gap, onLongPress }: { trackRef: TrackReferenceO
 }
 
 const s = StyleSheet.create({
+  cover: { flex: 1, backgroundColor: '#0b0b0d', padding: 24, justifyContent: 'space-between' },
+  coverCenter: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 124, height: 124, borderRadius: 30, backgroundColor: '#e5201c', alignItems: 'center', justifyContent: 'center' },
+  logoText: { color: '#fff', fontSize: 58, fontWeight: '800', letterSpacing: -2 },
+  coverTitle: { color: '#fff', fontSize: 28, fontWeight: '800', marginTop: 28, textAlign: 'center' },
+  coverTag: { color: '#aaa', fontSize: 15, marginTop: 8, textAlign: 'center' },
   root: { flex: 1, backgroundColor: '#0b0b0d' },
   top: { flex: 1, backgroundColor: '#050506' },
   bottom: { flex: 1 },
