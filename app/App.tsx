@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, useWindowDimensions,
   StatusBar, ActivityIndicator, TextInput, SafeAreaView, Animated,
-  KeyboardAvoidingView, Platform, Alert, PermissionsAndroid,
+  KeyboardAvoidingView, Platform, Alert, Vibration, PermissionsAndroid,
 } from 'react-native';
 import {
   registerGlobals, AudioSession, LiveKitRoom, useTracks, useIsSpeaking,
@@ -232,6 +232,25 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
     setHearts((h) => [...h.slice(-30), { id: heartId.current++, x: Math.random() * 40 }]);
   const { send: sendHeartData } = useDataChannel('heart', () => addHeart());
 
+  const [pokedBy, setPokedBy] = useState<string | null>(null);
+  const pokeTimer = useRef<any>(null);
+  const { send: sendPokeData } = useDataChannel('poke', (msg: any) => {
+    const who = msg?.from?.name || msg?.from?.identity || 'Someone';
+    setPokedBy(who);
+    Vibration.vibrate(300);
+    clearTimeout(pokeTimer.current);
+    pokeTimer.current = setTimeout(() => setPokedBy(null), 3500);
+  });
+  const poke = (t: TrackReferenceOrPlaceholder) => {
+    const who = t.participant.name || t.participant.identity;
+    try {
+      sendPokeData(new Uint8Array([1]), { reliable: true, destinationIdentities: [t.participant.identity] });
+      Alert.alert('Poked', `You poked ${who} \u{1F449}`);
+    } catch {
+      Alert.alert('Could not poke');
+    }
+  };
+
   const sendHeart = () => {
     addHeart(); // show it for yourself; others get it via the data channel
     sendHeartData(new Uint8Array([1]), { reliable: false });
@@ -319,6 +338,11 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
           </View>
         )}
         <View style={s.liveBadge}><Text style={s.liveText}>LIVE</Text></View>
+        {pokedBy && (
+          <View style={s.pokeBanner} pointerEvents="none">
+            <Text style={s.pokeText}>{'\u{1F449}'} {pokedBy} poked you</Text>
+          </View>
+        )}
         {isHost && (
           <TouchableOpacity style={[s.pill, s.shareBtn]} onPress={toggleShare}>
             <Text style={s.pillText}>{isScreenShareEnabled ? 'Stop sharing' : 'Share screen'}</Text>
@@ -358,7 +382,7 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
       {/* Bottom half: 15 guest cameras */}
       <View style={s.bottom}>
         <View style={s.roomHeader}>
-          <Text style={s.roomLabel}>People in the room</Text>
+          <Text style={s.roomLabel}>People in the room  (tap to poke)</Text>
           <Text style={s.roomLabel}>{guests.length} / {MAX_GUESTS}</Text>
         </View>
         <View style={[s.grid, { padding: gap / 2 }]}>
@@ -368,6 +392,7 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
               trackRef={t}
               width={tileW}
               gap={gap}
+              onPress={() => poke(t)}
               onLongPress={() => (isHost ? openMenu(t) : openReport(t))}
             />
           ))}
@@ -421,12 +446,13 @@ function FloatingHeart({ x, onDone }: { x: number; onDone: () => void }) {
   );
 }
 
-function Tile({ trackRef, width, gap, onLongPress }: { trackRef: TrackReferenceOrPlaceholder; width: number; gap: number; onLongPress?: () => void }) {
+function Tile({ trackRef, width, gap, onLongPress, onPress }: { trackRef: TrackReferenceOrPlaceholder; width: number; gap: number; onLongPress?: () => void; onPress?: () => void }) {
   const speaking = useIsSpeaking(trackRef.participant);
   const name = trackRef.participant.name || trackRef.participant.identity;
   return (
     <TouchableOpacity
-      activeOpacity={1}
+      activeOpacity={0.8}
+      onPress={onPress}
       onLongPress={onLongPress}
       style={[
         s.tile,
@@ -463,6 +489,8 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row' },
   pill: { backgroundColor: 'rgba(30,30,32,0.9)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   pillText: { color: '#fff' },
+  pokeBanner: { position: 'absolute', top: 56, alignSelf: 'center', backgroundColor: 'rgba(229,32,28,0.95)', borderRadius: 24, paddingHorizontal: 18, paddingVertical: 10 },
+  pokeText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   shareBtn: { position: 'absolute', top: 12, right: 12 },
   roomHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
   roomLabel: { color: '#aaa', fontSize: 15 },

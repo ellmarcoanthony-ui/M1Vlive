@@ -14,7 +14,11 @@
         "FOREGROUND_SERVICE",
         "FOREGROUND_SERVICE_MEDIA_PROJECTION"
       ],
-      "versionCode": 1
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/m1-adaptive.png",
+        "backgroundColor": "#E5201C"
+      }
     },
     "plugins": [
       "@livekit/react-native-expo-plugin",
@@ -32,6 +36,7 @@
       "eas": {
         "projectId": "1d106dde-2012-4642-a09a-1e91b183660b"
       }
-    }
+    },
+    "icon": "./assets/m1-icon.png"
   }
 }
