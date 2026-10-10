@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, useWindowDimensions,
   StatusBar, ActivityIndicator, TextInput, SafeAreaView, Animated,
-  KeyboardAvoidingView, Platform, Alert,
+  KeyboardAvoidingView, Platform, Alert, PermissionsAndroid,
 } from 'react-native';
 import {
   registerGlobals, AudioSession, LiveKitRoom, useTracks, useIsSpeaking,
@@ -83,6 +83,19 @@ export default function App() {
     if (!deviceId) return;
     try {
       setError(null);
+      if (r !== 'viewer' && Platform.OS === 'android') {
+        const got = await PermissionsAndroid.requestMultiple([
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+          PermissionsAndroid.PERMISSIONS.RECORD_AUDIO,
+        ]);
+        if (
+          got['android.permission.CAMERA'] !== 'granted' ||
+          got['android.permission.RECORD_AUDIO'] !== 'granted'
+        ) {
+          setError('Please allow the camera and microphone. If no question appears, open Settings > Apps > Make Room for One > Permissions.');
+          return;
+        }
+      }
       let res = await requestToken(r);
       if (res.status === 402) {
         // Guests pay R5 to join: pay first, then ask again with the purchase.
