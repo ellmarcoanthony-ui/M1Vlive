@@ -215,9 +215,11 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
   const { isScreenShareEnabled } = useLocalParticipant();
   const toggleShare = async () => {
     try {
-      await room.localParticipant.setScreenShareEnabled(!isScreenShareEnabled);
-    } catch {
-      Alert.alert('Could not share the screen');
+      const on = !isScreenShareEnabled;
+      await room.localParticipant.setScreenShareEnabled(on);
+      Alert.alert(on ? 'Screen share started' : 'Screen share stopped');
+    } catch (e: any) {
+      Alert.alert('Could not share the screen', String((e && e.message) || e));
     }
   };
 
@@ -338,6 +340,10 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
           </View>
         )}
         <View style={s.liveBadge}><Text style={s.liveText}>LIVE</Text></View>
+        {/* DEBUG-LINE */}
+        <Text style={s.debugLine}>
+          screen: {screenTrack ? (isTrackReference(screenTrack) ? 'yes' : 'placeholder') : 'no'} | cam: {hostTrack ? 'yes' : 'no'}
+        </Text>
         {pokedBy && (
           <View style={s.pokeBanner} pointerEvents="none">
             <Text style={s.pokeText}>{'\u{1F449}'} {pokedBy} poked you</Text>
@@ -489,6 +495,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row' },
   pill: { backgroundColor: 'rgba(30,30,32,0.9)', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   pillText: { color: '#fff' },
+  debugLine: { position: 'absolute', top: 44, left: 12, color: '#ffd166', fontSize: 12 },
   pokeBanner: { position: 'absolute', top: 56, alignSelf: 'center', backgroundColor: 'rgba(229,32,28,0.95)', borderRadius: 24, paddingHorizontal: 18, paddingVertical: 10 },
   pokeText: { color: '#fff', fontSize: 16, fontWeight: '700' },
   shareBtn: { position: 'absolute', top: 12, right: 12 },
