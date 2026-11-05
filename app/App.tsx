@@ -15,6 +15,7 @@ import * as SecureStore from 'expo-secure-store';
 import {
   initConnection, endConnection, requestPurchase, purchaseUpdatedListener, purchaseErrorListener,
 } from '@iaptic/react-native-iap';
+import VideoSearch from './VideoSearch';
 
 registerGlobals();
 
@@ -37,6 +38,7 @@ export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
+  const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
     AudioSession.startAudioSession();
@@ -157,6 +159,10 @@ export default function App() {
         <TouchableOpacity style={s.btnGhost} onPress={() => join('host')}>
           <Text style={s.btnText}>Start as host</Text>
         </TouchableOpacity>
+              <TouchableOpacity style={s.btnGhost} onPress={() => setVideoOpen(true)}>
+          <Text style={s.btnText}>Watch a video</Text>
+        </TouchableOpacity>
+        <VideoSearch visible={videoOpen} onClose={() => setVideoOpen(false)} />
       </SafeAreaView>
     );
   }
