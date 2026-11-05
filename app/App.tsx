@@ -38,7 +38,6 @@ export default function App() {
   const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
-  const [videoOpen, setVideoOpen] = useState(false);
 
   useEffect(() => {
     AudioSession.startAudioSession();
@@ -159,10 +158,6 @@ export default function App() {
         <TouchableOpacity style={s.btnGhost} onPress={() => join('host')}>
           <Text style={s.btnText}>Start as host</Text>
         </TouchableOpacity>
-              <TouchableOpacity style={s.btnGhost} onPress={() => setVideoOpen(true)}>
-          <Text style={s.btnText}>Watch a video</Text>
-        </TouchableOpacity>
-        <VideoSearch visible={videoOpen} onClose={() => setVideoOpen(false)} />
       </SafeAreaView>
     );
   }
@@ -212,6 +207,7 @@ function Cover({ onStart }: { onStart: () => void }) {
 }
 
 function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
+  const [videoOpen, setVideoOpen] = useState(false);
   const { width } = useWindowDimensions();
   const tracks = useTracks([
     { source: Track.Source.Camera, withPlaceholder: true },
@@ -387,7 +383,11 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
             <TouchableOpacity style={[s.pill, { marginLeft: 8 }]} onPress={sendHeart}>
               <Text>❤️</Text>
             </TouchableOpacity>
-          </View>
+          
+        <TouchableOpacity style={s.pill} onPress={() => setVideoOpen((v) => !v)}>
+          <Text style={s.pillText}>📺</Text>
+        </TouchableOpacity>
+      </View>
         </View>
       </View>
 
@@ -431,7 +431,8 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
           </TouchableOpacity>
         </KeyboardAvoidingView>
       )}
-    </SafeAreaView>
+    <VideoSearch visible={videoOpen} onClose={() => setVideoOpen(false)} />
+      </SafeAreaView>
   );
 }
 
