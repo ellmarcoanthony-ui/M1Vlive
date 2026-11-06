@@ -333,7 +333,9 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
 
       {/* Top half: host video */}
       <View style={s.top}>
-        {topTrack && isTrackReference(topTrack) ? (
+        {videoOpen ? (
+            <VideoSearch onClose={() => setVideoOpen(false)} />
+          ) : topTrack && isTrackReference(topTrack) ? (
           <VideoTrack trackRef={topTrack} style={StyleSheet.absoluteFill} objectFit={topTrack === screenTrack ? 'contain' : 'cover'} />
         ) : (
           <View style={s.center}>
@@ -431,8 +433,7 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
           </TouchableOpacity>
         </KeyboardAvoidingView>
       )}
-    <VideoSearch visible={videoOpen} onClose={() => setVideoOpen(false)} />
-      </SafeAreaView>
+    </SafeAreaView>
   );
 }
 
