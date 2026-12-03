@@ -31,6 +31,12 @@
         }
       ]
     ],
-    "icon": "./assets/m1-icon.png"
+    "icon": "./assets/m1-icon.png",
+    "owner": "makeroomforons-team",
+    "extra": {
+      "eas": {
+        "projectId": "f34236d3-736a-4741-908d-3b9c7d87894e"
+      }
+    }
   }
 }
