@@ -15,7 +15,7 @@ import * as SecureStore from 'expo-secure-store';
 import {
   initConnection, endConnection, requestPurchase, purchaseUpdatedListener, purchaseErrorListener,
 } from '@iaptic/react-native-iap';
-import VideoSearch from './VideoSearch';
+import SyncPlayer from './SyncPlayer';
 
 registerGlobals();
 
@@ -333,9 +333,7 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
 
       {/* Top half: host video */}
       <View style={s.top}>
-        {videoOpen ? (
-            <VideoSearch onClose={() => setVideoOpen(false)} />
-          ) : topTrack && isTrackReference(topTrack) ? (
+        {topTrack && isTrackReference(topTrack) ? (
           <VideoTrack trackRef={topTrack} style={StyleSheet.absoluteFill} objectFit={topTrack === screenTrack ? 'contain' : 'cover'} />
         ) : (
           <View style={s.center}>
@@ -376,6 +374,7 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
           />
         ))}
 
+        <SyncPlayer isHost={isHost} open={videoOpen} onOpen={() => setVideoOpen(true)} onClose={() => setVideoOpen(false)} />
         <View style={s.topBar}>
           <Text style={s.title}>{TITLE}</Text>
           <View style={s.row}>
