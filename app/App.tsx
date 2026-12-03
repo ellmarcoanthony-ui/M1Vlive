@@ -22,9 +22,9 @@ registerGlobals();
 // ---- CONFIG ---------------------------------------------------------------
 const LIVEKIT_URL = 'wss://live-videos-pmy5lvba.livekit.cloud';
 const TOKEN_SERVER = 'https://makeroomfor1.onrender.com';
-const ROOM_NAME = 'make-room-for-one';
-const TITLE = 'Make Room for One';
-const MAX_GUESTS = 15;
+const ROOM_NAME = 'm1vlive-room';
+const TITLE = 'M1Vlive';
+const MAX_GUESTS = 6;
 const ENTRY_SKU = 'room_entry'; // consumable product, priced R5 in Play Console
 // ---------------------------------------------------------------------------
 
@@ -93,7 +93,7 @@ export default function App() {
           got['android.permission.CAMERA'] !== 'granted' ||
           got['android.permission.RECORD_AUDIO'] !== 'granted'
         ) {
-          setError('Please allow the camera and microphone. If no question appears, open Settings > Apps > Make Room for One > Permissions.');
+          setError('Please allow the camera and microphone. If no question appears, open Settings > Apps > M1Vlive > Permissions.');
           return;
         }
       }
@@ -150,7 +150,7 @@ export default function App() {
         />
         {error && <Text style={s.error}>{error}</Text>}
         <TouchableOpacity style={s.btn} onPress={() => join('guest')}>
-          <Text style={s.btnText}>Join the room (R5)</Text>
+          <Text style={s.btnText}>Join the room (R4 for 60 min)</Text>
         </TouchableOpacity>
         <TouchableOpacity style={s.btnGhost} onPress={() => join('viewer')}>
           <Text style={s.btnText}>Just watch</Text>
@@ -324,7 +324,7 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
     .slice(0, MAX_GUESTS);
 
   const gap = 6;
-  const cols = 5;
+  const cols = 3;
   const tileW = (width - gap * (cols + 1)) / cols;
 
   return (
