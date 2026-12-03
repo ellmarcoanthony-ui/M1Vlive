@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Make Room for One",
-    "slug": "makeroomforone-",
+    "name": "M1Vlive",
+    "slug": "m1vlive",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
-      "package": "com.yourbrand.makeroom",
+      "package": "com.yourbrand.m1vlive",
       "permissions": [
         "CAMERA",
         "RECORD_AUDIO",
@@ -31,12 +31,6 @@
         }
       ]
     ],
-    "owner": "makeroomforons-team",
-    "extra": {
-      "eas": {
-        "projectId": "1d106dde-2012-4642-a09a-1e91b183660b"
-      }
-    },
     "icon": "./assets/m1-icon.png"
   }
 }
