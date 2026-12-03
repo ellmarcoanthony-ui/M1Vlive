@@ -14,7 +14,7 @@ const dataFile = (name) => `${DATA_DIR}/${name}`;
 for (const k of ['LIVEKIT_URL', 'LIVEKIT_API_KEY', 'LIVEKIT_API_SECRET', 'HOST_CODE', 'PLAY_PACKAGE']) {
   if (!process.env[k]) { console.error(`Missing environment variable: ${k}`); process.exit(1); }
 }
-const MAX_GUESTS = 15;
+const MAX_GUESTS = 6;
 
 const PLAY_PACKAGE = process.env.PLAY_PACKAGE;
 const PLAY_PRODUCT = process.env.PLAY_PRODUCT || 'room_entry';
