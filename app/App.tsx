@@ -16,6 +16,7 @@ import {
   initConnection, endConnection, requestPurchase, purchaseUpdatedListener, purchaseErrorListener,
 } from '@iaptic/react-native-iap';
 import SyncPlayer from './SyncPlayer';
+import SearchPanel from './SearchPanel';
 
 registerGlobals();
 
@@ -208,6 +209,7 @@ function Cover({ onStart }: { onStart: () => void }) {
 
 function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
   const [videoOpen, setVideoOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const { width } = useWindowDimensions();
   const tracks = useTracks([
     { source: Track.Source.Camera, withPlaceholder: true },
@@ -375,6 +377,7 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
         ))}
 
         <SyncPlayer isHost={isHost} open={videoOpen} onOpen={() => setVideoOpen(true)} onClose={() => setVideoOpen(false)} />
+        {searchOpen && <SearchPanel onClose={() => setSearchOpen(false)} />}
         <View style={s.topBar}>
           <Text style={s.title}>{TITLE}</Text>
           <View style={s.row}>
@@ -388,6 +391,9 @@ function RoomScreen({ isHost, code }: { isHost: boolean; code: string }) {
         <TouchableOpacity style={s.pill} onPress={() => setVideoOpen((v) => !v)}>
           <Text style={s.pillText}>📺</Text>
         </TouchableOpacity>
+            <TouchableOpacity style={[s.pill, { marginLeft: 8 }]} onPress={() => setSearchOpen(true)}>
+              <Text style={s.pillText}>🔍</Text>
+            </TouchableOpacity>
       </View>
         </View>
       </View>
